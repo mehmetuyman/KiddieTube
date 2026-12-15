@@ -73,6 +73,13 @@ The GitHub Pages build keeps working as before.
     optional firewall-rule printer (R3-4, owner action).
   - The console signs out when its page closes on a paired device (R2-7);
     nits (R3-5).
+- **Security hardening (tinyapps/kiddie-tube#2):** the code belongs to a
+  `kiddietube-build` system user and `.env` to root; `deploy.sh` runs as root
+  and does git/npm/build as that user, migrates through `systemd-run` as the
+  service user, and removes dev dependencies after the build; both units fully
+  hardened (`systemd-analyze security` 1.7); fastify 5.12.9, better-auth
+  1.7.30, patched ajv/fast-uri/vite (prod audit clean). The nginx site keeps
+  PulseBoard's `pulse-access.log` line.
 - **Easier first setup:** "Set up this device" opens the Kids page with a short
   guide (add a kid, then "Use this device"; warns when there are no videos),
   and signing in returns to the page it was opened on. Password fields have a

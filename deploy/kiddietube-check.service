@@ -13,7 +13,26 @@ WorkingDirectory=/opt/kiddietube/apps/api
 EnvironmentFile=/opt/kiddietube/.env
 Environment=NODE_ENV=production
 ExecStart=/usr/bin/node --import tsx src/scripts/check-videos.ts
+# Hardening [security review T2, 2026-12-14]. The whole filesystem is
+# read-only to the service and it can't gain privileges. No
+# MemoryDenyWriteExecute: Node's JIT needs writable+executable memory.
 NoNewPrivileges=true
 PrivateTmp=true
+PrivateDevices=true
 ProtectSystem=strict
 ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+MemoryMax=300M

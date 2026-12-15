@@ -7,7 +7,9 @@ Wants=postgresql.service
 
 [Service]
 Type=simple
-# Own unprivileged user: it can read the code but not change it [review L5]
+# Own unprivileged user: it can read the code but not change it [review L5].
+# The code belongs to kiddietube-build and .env to root (600; systemd reads
+# EnvironmentFile as root) [security review T1].
 User=kiddietube
 Group=kiddietube
 WorkingDirectory=/opt/kiddietube/apps/api
@@ -16,18 +18,29 @@ Environment=NODE_ENV=production
 ExecStart=/usr/bin/node --import tsx src/server.ts
 Restart=on-failure
 RestartSec=5
-# Hardening: the whole filesystem is read-only to the service (it stores
-# nothing locally; data lives in PostgreSQL), private /tmp, no escalation.
-# EnvironmentFile is read by systemd itself, so .env stays chmod 600 ubuntu.
+# Hardening [security review T2, 2026-12-14]. The whole filesystem is
+# read-only to the service and it can't gain privileges. No
+# MemoryDenyWriteExecute: Node's JIT needs writable+executable memory.
 NoNewPrivileges=true
 PrivateTmp=true
+PrivateDevices=true
 ProtectSystem=strict
 ProtectHome=true
 ProtectKernelTunables=true
 ProtectKernelModules=true
+ProtectKernelLogs=true
 ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
 RestrictSUIDSGID=true
 LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+MemoryMax=300M
 
 [Install]
 WantedBy=multi-user.target
