@@ -1,0 +1,42 @@
+# /etc/systemd/system/kiddietube-check.service
+# Nightly video availability check (started by kiddietube-check.timer).
+[Unit]
+Description=Kiddie Tube video availability check
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=kiddietube
+Group=kiddietube
+WorkingDirectory=/opt/kiddietube/apps/api
+EnvironmentFile=/opt/kiddietube/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --import tsx src/scripts/check-videos.ts
+# Hardening [security review T2, 2026-12-14]. The whole filesystem is
+# read-only to the service and it can't gain privileges. No
+# MemoryDenyWriteExecute: Node's JIT needs writable+executable memory.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+# A blocked call fails with EPERM instead of killing the process: Node 20's
+# libuv tries io_uring (not in @system-service) and falls back when refused.
+# Without this the API died with SIGSYS on start (2026-12-14).
+SystemCallErrorNumber=EPERM
+MemoryMax=300M

@@ -1,0 +1,50 @@
+# /etc/systemd/system/kiddietube.service
+# Kiddie Tube API (the web app is static files served by nginx).
+[Unit]
+Description=Kiddie Tube API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+# Own unprivileged user: it can read the code but not change it [review L5].
+# The code belongs to kiddietube-build and .env to root (600; systemd reads
+# EnvironmentFile as root) [security review T1].
+User=kiddietube
+Group=kiddietube
+WorkingDirectory=/opt/kiddietube/apps/api
+EnvironmentFile=/opt/kiddietube/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --import tsx src/server.ts
+Restart=on-failure
+RestartSec=5
+# Hardening [security review T2, 2026-12-14]. The whole filesystem is
+# read-only to the service and it can't gain privileges. No
+# MemoryDenyWriteExecute: Node's JIT needs writable+executable memory.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+# A blocked call fails with EPERM instead of killing the process: Node 20's
+# libuv tries io_uring (not in @system-service) and falls back when refused.
+# Without this the API died with SIGSYS on start (2026-12-14).
+SystemCallErrorNumber=EPERM
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target
