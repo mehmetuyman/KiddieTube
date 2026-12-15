@@ -60,6 +60,7 @@ rollback() {
   as_build git checkout --quiet --detach "$PREV"
   as_build npm ci --no-audit --no-fund >/dev/null
   as_build npm prune --omit=dev --no-audit --no-fund >/dev/null
+  as_build git checkout -- package-lock.json
   if [ -d apps/web/dist.prev ]; then as_build rm -rf apps/web/dist && as_build mv apps/web/dist.prev apps/web/dist; fi
   systemctl restart "$SERVICE" || true
   log "Rolled back to $PREV"
@@ -103,6 +104,7 @@ log "Database migrated"
 
 # Build and test tools (vite, vitest, eslint, drizzle-kit, ...) leave the server
 as_build npm prune --omit=dev --no-audit --no-fund
+as_build git checkout -- package-lock.json # prune rewrites it; keep the tree clean for the next deploy
 log "Dev dependencies removed"
 
 as_build rm -rf apps/web/dist.prev
