@@ -144,6 +144,14 @@ const en = {
     'To add a device, open Kiddie Tube on it, sign in here and choose “Use this device” on the Kids tab. Lost a device? Revoke it: it stops receiving the list.',
   revoked: 'Revoked',
   lastSeen: (d: string) => `last seen ${d}`,
+  notSeenLately: 'Not seen for over 30 days',
+  staleDevicesHint: (n: number) =>
+    `${n === 1 ? 'One device hasn’t' : `${n} devices haven’t`} been seen for over 30 days. If it’s lost or no longer used, revoke it: its key keeps working until you do.`,
+  signOutEverywhereTitle: 'Sign out everywhere',
+  signOutEverywhereText:
+    'Lost a phone, or signed in on someone else’s computer? This signs your account out on every device, this one included. Kids’ devices keep working: they don’t use your sign-in.',
+  signOutEverywhere: 'Sign out on all devices',
+  confirmSignOutEverywhere: 'Sign out on every device, this one included?',
   confirmRevoke: (n: string) => `Revoke “${n}”?`,
   revoke: 'Revoke',
 
@@ -346,6 +354,14 @@ const tr: ConsoleStrings = {
     'Cihaz eklemek için Kiddie Tube’u o cihazda açın, burada giriş yapın ve Çocuklar sekmesinde “Bu cihazda kullan”ı seçin. Bir cihazı mı kaybettiniz? Erişimini kaldırın: listeyi almayı bırakır.',
   revoked: 'Erişimi kaldırıldı',
   lastSeen: (d) => `son görülme ${d}`,
+  notSeenLately: '30 günden uzun süredir görülmedi',
+  staleDevicesHint: (n) =>
+    `${n === 1 ? 'Bir cihaz' : `${n} cihaz`} 30 günden uzun süredir görülmedi. Kaybolduysa ya da artık kullanılmıyorsa erişimini kaldırın: siz kaldırana kadar anahtarı çalışmaya devam eder.`,
+  signOutEverywhereTitle: 'Her yerden çıkış yap',
+  signOutEverywhereText:
+    'Telefonunuzu mu kaybettiniz ya da başkasının bilgisayarında mı giriş yaptınız? Bu, hesabınızı bu cihaz dahil tüm cihazlarda kapatır. Çocukların cihazları çalışmaya devam eder: sizin girişinizi kullanmazlar.',
+  signOutEverywhere: 'Tüm cihazlarda çıkış yap',
+  confirmSignOutEverywhere: 'Bu cihaz dahil tüm cihazlarda çıkış yapılsın mı?',
   confirmRevoke: (n) => `“${n}” cihazının erişimi kaldırılsın mı?`,
   revoke: 'Erişimi kaldır',
 

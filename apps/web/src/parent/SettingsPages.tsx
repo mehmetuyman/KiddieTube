@@ -1,7 +1,7 @@
 // Parent console: members, family settings and instance admin.
 import { useState, type FormEvent } from 'react'
 import type { Family } from '@kiddietube/shared'
-import { api, request } from '../server/api'
+import { api, authApi, request } from '../server/api'
 import { clearPairing, getPairing, revokeDevice } from '../server/device'
 import { THEMES, getTheme, setTheme, type ThemeId } from '../lib/theme'
 import { themeName } from '../lib/i18n'
@@ -237,6 +237,26 @@ export function SettingsPage({ familyId, role, family, reloadMe }: PageProps & {
         <p className="pc-muted">{c.languageText}</p>
         <div>
           <LanguageSelect />
+        </div>
+      </div>
+
+      <div className="pp-form">
+        <h3 className="pp-form-title">{c.signOutEverywhereTitle}</h3>
+        <p className="pc-muted">{c.signOutEverywhereText}</p>
+        <div>
+          <button
+            className="pp-btn pp-btn-danger"
+            disabled={m.busy}
+            onClick={() =>
+              window.confirm(c.confirmSignOutEverywhere) &&
+              void m.run(async () => {
+                await authApi.signOutEverywhere()
+                window.location.reload() // signed out here too: back to the sign-in page
+              })
+            }
+          >
+            {c.signOutEverywhere}
+          </button>
         </div>
       </div>
 

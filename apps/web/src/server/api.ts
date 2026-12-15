@@ -77,6 +77,8 @@ export const authApi = {
    */
   signUp: (email: string, name: string, next: string) => request('POST', `${API_PREFIX}/signup`, { email, name, next }),
   signOut: () => request('POST', '/api/auth/sign-out', {}),
+  /** End every session of this account, this one included [security review T5]. */
+  signOutEverywhere: () => request('POST', '/api/auth/revoke-sessions', {}),
   requestReset: (email: string) =>
     request('POST', '/api/auth/request-password-reset', { email, redirectTo: `${base}/reset-password` }),
   resetPassword: (token: string, newPassword: string) => request('POST', '/api/auth/reset-password', { token, newPassword }),

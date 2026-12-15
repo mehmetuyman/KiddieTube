@@ -80,6 +80,10 @@ The GitHub Pages build keeps working as before.
   hardened (`systemd-analyze security` 1.7); fastify 5.12.9, better-auth
   1.7.30, patched ajv/fast-uri/vite (prod audit clean). The nginx site keeps
   PulseBoard's `pulse-access.log` line.
+- **Sign out everywhere** (Settings) ends every session of the parent's
+  account; the Devices page flags devices not seen for 30+ days
+  (tinyapps/kiddie-tube#2, T5/T6). Units: `SystemCallErrorNumber=EPERM`, so
+  Node's io_uring attempt is refused instead of killing the API with SIGSYS.
 - **Easier first setup:** "Set up this device" opens the Kids page with a short
   guide (add a kid, then "Use this device"; warns when there are no videos),
   and signing in returns to the page it was opened on. Password fields have a

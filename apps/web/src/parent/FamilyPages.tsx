@@ -699,6 +699,11 @@ export function DevicesPage({ familyId }: PageProps) {
   const act = useAction()
   const pairing = getPairing()
   const fmt = (iso: string | null) => (iso ? fmtDateTime(iso) : c.never)
+  // Device keys don't expire; flag active ones that haven't checked in for a
+  // month so a lost device gets noticed and revoked [security review T6]
+  const STALE_MS = 30 * 24 * 60 * 60 * 1000
+  const isStale = (d: Device) => !d.revoked && Date.now() - Date.parse(d.lastSeenAt ?? d.createdAt) > STALE_MS
+  const stale = (devices.data ?? []).filter(isStale).length
 
   return (
     <section>
@@ -706,6 +711,7 @@ export function DevicesPage({ familyId }: PageProps) {
       <p className="pc-muted">
         {c.devicesIntro}
       </p>
+      {stale > 0 && <div className="pp-error">{c.staleDevicesHint(stale)}</div>}
       <ul className="pp-list">
         {(devices.data ?? []).map((d) => (
           <li key={d.id} className={`pp-row ${d.revoked ? 'is-hidden' : ''}`}>
@@ -716,6 +722,7 @@ export function DevicesPage({ familyId }: PageProps) {
               <div className="pp-row-title">
                 {d.name} {pairing?.deviceId === d.id && <span className="pp-tag">{c.thisDevice}</span>}
                 {d.revoked && <span className="pp-tag">{c.revoked}</span>}
+                {isStale(d) && <span className="pp-tag">{c.notSeenLately}</span>}
               </div>
               <div className="pp-row-cat">
                 {profiles.data?.find((p) => p.id === d.kidProfileId)?.name ?? '—'} · {c.lastSeen(fmt(d.lastSeenAt))}

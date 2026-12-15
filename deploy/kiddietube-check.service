@@ -35,4 +35,8 @@ CapabilityBoundingSet=
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
+# A blocked call fails with EPERM instead of killing the process: Node 20's
+# libuv tries io_uring (not in @system-service) and falls back when refused.
+# Without this the API died with SIGSYS on start (2026-12-14).
+SystemCallErrorNumber=EPERM
 MemoryMax=300M

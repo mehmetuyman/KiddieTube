@@ -647,3 +647,17 @@ describe('password-link emails', () => {
     expect(sent()).toBe(1)
   })
 })
+
+describe('sign out everywhere [security review T5]', () => {
+  it('ends every session of the account, through the auth proxy', async () => {
+    await adminWithFamily(h, 'Revoke Family')
+    const phone = new Client(h)
+    const laptop = new Client(h)
+    await phone.signIn(ADMIN_EMAIL)
+    await laptop.signIn(ADMIN_EMAIL)
+    expect((await laptop.req('GET', '/api/v1/me')).status).toBe(200)
+    expect((await phone.req('POST', '/api/auth/revoke-sessions', {})).status).toBe(200)
+    expect((await phone.req('GET', '/api/v1/me')).status).toBe(401)
+    expect((await laptop.req('GET', '/api/v1/me')).status).toBe(401)
+  })
+})
